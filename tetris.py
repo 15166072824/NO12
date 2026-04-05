@@ -336,11 +336,7 @@ class Game:
                 self.powerup=None
     def draw(self):
         s=self.s
-        bg_surf = pygame.Surface((SCREEN_W, SCREEN_H))
-        for y in range(SCREEN_H):
-            shade = int(20 + (y / SCREEN_H) * 15)
-            pygame.draw.line(bg_surf, (shade, shade, shade + 10), (0, y), (SCREEN_W, y))
-        s.blit(bg_surf, (0, 0))
+        s.fill(COLORS['bg'])
         if self.state=='menu':
             self.txt('TETRIS',50,(255,255,0),SCREEN_W//2,200)
             self.txt('Enter - Start',20,COLORS['text'],SCREEN_W//2,300)
@@ -357,29 +353,19 @@ class Game:
         elif self.state=='playing':
             ox,oy=100,50
             sh=self.shadow()
-            sh_color = COLORS[sh.typ]
-            sh_surface = pygame.Surface((CELL, CELL), pygame.SRCALPHA)
-            sh_surface.fill((*sh_color[:3], 40))
-            sh_surface2 = pygame.Surface((CELL, CELL), pygame.SRCALPHA)
-            sh_surface2.fill((*sh_color[:3], 80))
             for r,c in sh.cells():
                 x=ox+c*CELL;y=oy+r*CELL
-                s.blit(sh_surface, (x, y))
-                pygame.draw.rect(s, (*sh_color[:3], 100), (x+3, y+3, CELL-6, CELL-6), 2)
+                pygame.draw.rect(s,(*COLORS[sh.typ][:3],50),(x+2,y+2,CELL-4,CELL-4),1)
             for r,c in self.cur.cells():
                 x=ox+c*CELL;y=oy+r*CELL
                 pygame.draw.rect(s,self.cur.color,(x+1,y+1,CELL-2,CELL-2))
-                pygame.draw.rect(s,(255,255,255),(x+2,y+2,CELL-4,3))
-                pygame.draw.rect(s,(0,0,0,50),(x+CELL-5,y+CELL-5,3,3))
+                pygame.draw.rect(s,(255,255,255),(x+1,y+1,CELL-2,2))
             for r in range(ROWS):
                 for c in range(COLS):
                     x=ox+c*CELL;y=oy+r*CELL
                     pygame.draw.rect(s,COLORS['grid'],(x,y,CELL,CELL),1)
                     if self.g.cells[r][c]:
-                        col = self.g.cells[r][c]
-                        pygame.draw.rect(s,col,(x+1,y+1,CELL-2,CELL-2))
-                        pygame.draw.rect(s,(255,255,255),(x+2,y+2,CELL-4,2))
-                        pygame.draw.rect(s,(0,0,0,80),(x+CELL-4,y+CELL-4,3,3))
+                        pygame.draw.rect(s,self.g.cells[r][c],(x+1,y+1,CELL-2,CELL-2))
             self.draw_next(280,50)
             if self.hold_p: self.draw_hold(280,150)
             self.txt(f'Score: {self.scr.score}',20,COLORS['text'],280,250)
